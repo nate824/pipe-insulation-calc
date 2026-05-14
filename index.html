@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pipe Insulation Calc</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PipeCalc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --panel: #161616;
+      --panel-2: #1f1f1f;
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --border: #2a2a2a;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.10);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.10);
+      --blue-border: rgba(59, 130, 246, 0.45);
+      --green: #22c55e;
+      --orange: #f97316;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    .wrap { max-width: 540px; margin: 0 auto; padding: 22px 16px 40px; }
+    h1 { font-size: 22px; font-weight: 700; margin: 4px 0; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+
+    .input-group { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px 16px; margin-bottom: 16px; }
+    label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+    .input-row { display: flex; align-items: center; gap: 10px; }
+    input[type="number"] {
+      flex: 1; min-width: 0;
+      font-size: 32px; font-weight: 600;
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; outline: none;
+      -webkit-appearance: none; appearance: none;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    input[type="number"]:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18); }
+    .unit { font-size: 22px; font-weight: 600; color: var(--muted); }
+
+    .card { border-radius: 14px; padding: 14px 18px 16px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .card.amber { background: var(--amber-bg); border-color: var(--amber-border); }
+    .card.blue  { background: var(--blue-bg);  border-color: var(--blue-border); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .card-title { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .card.amber .card-title { color: var(--amber); }
+    .card.blue  .card-title { color: var(--blue); }
+    .badge { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid; }
+    .badge.exact  { color: var(--green);  border-color: var(--green);  background: rgba(34, 197, 94, 0.10); }
+    .badge.interp { color: var(--blue);   border-color: var(--blue);   background: rgba(59, 130, 246, 0.10); }
+    .badge.extrap { color: var(--orange); border-color: var(--orange); background: rgba(249, 115, 22, 0.12); }
+    .big { font-size: 50px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .placeholder { color: var(--muted); }
+    .raw { color: var(--muted); font-size: 13px; margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    details { margin-top: 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 4px 16px; }
+    summary { cursor: pointer; padding: 14px 0; list-style: none; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: space-between; color: var(--text); }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 22px; color: var(--muted); font-weight: 400; line-height: 1; }
+    details[open] summary::after { content: "\2212"; }
+    .help { padding: 4px 0 18px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .help h3 { color: var(--text); font-size: 13px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .note { margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; opacity: 0.6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Pipe Insulation Calc</h1>
+    <p class="sub">Enter pipe diameter for blanket and hard-ins collar circumference.</p>
+
+    <div class="input-group">
+      <label for="d">Pipe diameter</label>
+      <div class="input-row">
+        <input id="d" type="number" inputmode="decimal" step="0.25" min="0"
+               autocomplete="off" placeholder="e.g. 8" aria-label="Pipe diameter in inches" />
+        <span class="unit">in</span>
+      </div>
+    </div>
+
+    <div class="card amber">
+      <div class="card-head">
+        <div class="card-title">Pipe blanket circ (2&Prime;)</div>
+        <span class="badge" id="pipeBadge" hidden></span>
+      </div>
+      <div class="big" id="pipeRounded"><span class="placeholder">&mdash;</span></div>
+      <div class="raw" id="pipeRaw">Enter a diameter above</div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-head">
+        <div class="card-title">Hard ins collar circ</div>
+        <span class="badge" id="hardBadge" hidden></span>
+      </div>
+      <div class="big" id="hardRounded"><span class="placeholder">&mdash;</span></div>
+      <div class="raw" id="hardRaw">Enter a diameter above</div>
+    </div>
+
+    <details>
+      <summary>How this works</summary>
+      <div class="help">
+        <p>Values come from a field-measured table, not a formula. For diameters between table rows the calc interpolates linearly. Outside the range, it extrapolates from the nearest two rows &mdash; treat those as a starting point only.</p>
+        <h3>Source table (field measurements)</h3>
+        <table>
+          <thead><tr><th>Pipe dia</th><th>Pipe circ</th><th>Hard ins circ</th></tr></thead>
+          <tbody id="srcTable"></tbody>
+        </table>
+        <div class="note">
+          Pipe circ is for a 2&Prime; blanket wrapping the pipe. Hard ins circ is the collar piece that goes over existing hard insulation and cinches down onto the blankets. These are field measurements &mdash; add tolerance when cutting.
+        </div>
+      </div>
+    </details>
+
+    <div class="footer">Works offline once installed.</div>
+  </div>
+
+  <script>
+    (function () {
+      var TABLE = [
+        { d: 6,  pipe: 30,  hard: 47  },
+        { d: 8,  pipe: 36,  hard: 54  },
+        { d: 12, pipe: 52,  hard: 69  },
+        { d: 14, pipe: 55,  hard: 70  },
+        { d: 20, pipe: 72,  hard: 90  },
+        { d: 24, pipe: 86,  hard: 102 },
+        { d: 30, pipe: 105, hard: 120 }
+      ];
+
+      function lookup(d) {
+        for (var i = 0; i < TABLE.length; i++) {
+          if (d === TABLE[i].d) return { pipe: TABLE[i].pipe, hard: TABLE[i].hard, mode: 'exact' };
+        }
+        var lo, hi;
+        if (d < TABLE[0].d) { lo = TABLE[0]; hi = TABLE[1]; }
+        else if (d > TABLE[TABLE.length - 1].d) { lo = TABLE[TABLE.length - 2]; hi = TABLE[TABLE.length - 1]; }
+        else {
+          for (var j = 0; j < TABLE.length - 1; j++) {
+            if (d > TABLE[j].d && d < TABLE[j + 1].d) { lo = TABLE[j]; hi = TABLE[j + 1]; break; }
+          }
+        }
+        var t = (d - lo.d) / (hi.d - lo.d);
+        var mode = (d < TABLE[0].d || d > TABLE[TABLE.length - 1].d) ? 'extrap' : 'interp';
+        return { pipe: lo.pipe + t * (hi.pipe - lo.pipe), hard: lo.hard + t * (hi.hard - lo.hard), mode: mode };
+      }
+
+      function roundQuarter(n) { return Math.round(n * 4) / 4; }
+      function fmtIn(n) {
+        if (!isFinite(n)) return '—';
+        return n.toFixed(2).replace(/\.?0+$/, '') + '"';
+      }
+
+      var input = document.getElementById('d');
+      var pipeRounded = document.getElementById('pipeRounded');
+      var pipeRaw = document.getElementById('pipeRaw');
+      var pipeBadge = document.getElementById('pipeBadge');
+      var hardRounded = document.getElementById('hardRounded');
+      var hardRaw = document.getElementById('hardRaw');
+      var hardBadge = document.getElementById('hardBadge');
+
+      var BADGE_LABEL = { exact: 'exact', interp: 'interp', extrap: 'extrap — verify' };
+
+      function setBadge(el, mode) {
+        el.hidden = false;
+        el.className = 'badge ' + mode;
+        el.textContent = BADGE_LABEL[mode];
+      }
+      function setPlaceholder(el) {
+        el.textContent = '';
+        var span = document.createElement('span');
+        span.className = 'placeholder';
+        span.textContent = '—';
+        el.appendChild(span);
+      }
+      function clearOutput() {
+        setPlaceholder(pipeRounded);
+        setPlaceholder(hardRounded);
+        pipeRaw.textContent = 'Enter a diameter above';
+        hardRaw.textContent = 'Enter a diameter above';
+        pipeBadge.hidden = true;
+        hardBadge.hidden = true;
+      }
+      function update() {
+        var raw = input.value.trim();
+        if (raw === '') return clearOutput();
+        var d = parseFloat(raw);
+        if (!isFinite(d) || d <= 0) return clearOutput();
+
+        var r = lookup(d);
+        pipeRounded.textContent = fmtIn(roundQuarter(r.pipe));
+        hardRounded.textContent = fmtIn(roundQuarter(r.hard));
+        pipeRaw.textContent = 'raw ' + r.pipe.toFixed(2) + '"';
+        hardRaw.textContent = 'raw ' + r.hard.toFixed(2) + '"';
+        setBadge(pipeBadge, r.mode);
+        setBadge(hardBadge, r.mode);
+      }
+
+      var tbody = document.getElementById('srcTable');
+      TABLE.forEach(function (row) {
+        var tr = document.createElement('tr');
+        [row.d + '"', row.pipe + '"', row.hard + '"'].forEach(function (v) {
+          var td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      input.addEventListener('input', update);
+      clearOutput();
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function (err) {
+          console.warn('SW registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

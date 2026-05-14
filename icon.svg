@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Amber rounded square background -->
+  <rect x="0" y="0" width="512" height="512" rx="96" ry="96" fill="#f59e0b"/>
+  <!-- Pipe cross-section: white outer ring with amber center -->
+  <!-- Outer radius 160 (safe inside maskable zone), inner radius 88 -->
+  <circle cx="256" cy="256" r="160" fill="#ffffff"/>
+  <circle cx="256" cy="256" r="88" fill="#f59e0b"/>
+  <!-- Tick marks suggesting insulation seam at top -->
+  <rect x="248" y="60" width="16" height="36" rx="6" fill="#ffffff" opacity="0.85"/>
+</svg>

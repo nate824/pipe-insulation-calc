@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generate PWA Icons</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+           background: #0f172a; color: #f8fafc; padding: 24px; max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 22px; }
+    p { color: #cbd5e1; line-height: 1.5; }
+    ol { color: #cbd5e1; line-height: 1.7; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+    .row .item { background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+                 padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    canvas { background: #f59e0b; border-radius: 8px; }
+    button { background: #f59e0b; color: #0f172a; border: 0; padding: 10px 14px;
+             border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    button:hover { filter: brightness(1.08); }
+    .bigbtn { background: #fff; color: #0f172a; padding: 14px 18px; font-size: 16px; }
+    code { background: #1e293b; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Generate PWA Icons</h1>
+  <p>This page draws the app icon and lets you save it as PNG files. Run this once before deploying.</p>
+  <ol>
+    <li>Click <strong>Download all icons</strong>.</li>
+    <li>Your browser will download three files: <code>icon-192.png</code>, <code>icon-512.png</code>, <code>apple-touch-icon.png</code>.</li>
+    <li>Move those three files into this same folder (<code>pipe-insulation-calc/</code>).</li>
+    <li>Done — you can close this page. You won't need it again.</li>
+  </ol>
+
+  <div>
+    <button class="bigbtn" id="all">Download all icons</button>
+  </div>
+
+  <div class="row">
+    <div class="item">
+      <canvas id="c192" width="192" height="192"></canvas>
+      <button data-target="c192" data-name="icon-192.png">Download 192</button>
+    </div>
+    <div class="item">
+      <canvas id="c512" width="512" height="512"></canvas>
+      <button data-target="c512" data-name="icon-512.png">Download 512</button>
+    </div>
+    <div class="item">
+      <canvas id="c180" width="180" height="180"></canvas>
+      <button data-target="c180" data-name="apple-touch-icon.png">Download Apple touch (180)</button>
+    </div>
+  </div>
+
+  <script>
+    // Draws the same glyph as icon.svg at the given canvas size.
+    function draw(canvas) {
+      const s = canvas.width;
+      const ctx = canvas.getContext('2d');
+      // Background with rounded corners
+      const r = Math.round(s * 0.1875); // ~96/512
+      ctx.fillStyle = '#f59e0b';
+      roundRect(ctx, 0, 0, s, s, r);
+      ctx.fill();
+      // Outer white ring (radius ~0.3125 of size)
+      const cx = s / 2, cy = s / 2;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, s * 0.3125, 0, Math.PI * 2);
+      ctx.fill();
+      // Inner amber hole
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(cx, cy, s * 0.171875, 0, Math.PI * 2);
+      ctx.fill();
+      // Seam tick at top
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      const tw = s * 0.03125, th = s * 0.07;
+      roundRect(ctx, cx - tw / 2, s * 0.117, tw, th, tw * 0.4);
+      ctx.fill();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y,     x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x,     y + h, r);
+      ctx.arcTo(x,     y + h, x,     y,     r);
+      ctx.arcTo(x,     y,     x + w, y,     r);
+      ctx.closePath();
+    }
+
+    function download(canvas, filename) {
+      canvas.toBlob(function (blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }, 'image/png');
+    }
+
+    const sizes = [
+      { id: 'c192', name: 'icon-192.png' },
+      { id: 'c512', name: 'icon-512.png' },
+      { id: 'c180', name: 'apple-touch-icon.png' }
+    ];
+
+    sizes.forEach(function (s) { draw(document.getElementById(s.id)); });
+
+    document.querySelectorAll('button[data-target]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const c = document.getElementById(btn.dataset.target);
+        download(c, btn.dataset.name);
+      });
+    });
+
+    document.getElementById('all').addEventListener('click', function () {
+      // Stagger downloads so the browser doesn't block them.
+      sizes.forEach(function (s, i) {
+        setTimeout(function () {
+          download(document.getElementById(s.id), s.name);
+        }, i * 350);
+      });
+    });
+  </script>
+</body>
+</html>
